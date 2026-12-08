@@ -1,0 +1,15 @@
+/* src/index.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom utilities */
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Large‑font toggle class */
+.text-lg-toggle {
+  font-size: 1.125rem; /* 18px */
+}
+

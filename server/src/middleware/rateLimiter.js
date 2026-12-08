@@ -1,0 +1,11 @@
+import rateLimit from 'express-rate-limit';
+import { config } from '../config/env.js';
+
+export const apiLimiter = rateLimit({
+  windowMs: config.rateLimitWindowMs,
+  max: config.rateLimitMax,
+  message: { message: 'Too many requests, please try again later.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
