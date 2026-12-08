@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import axios from 'axios';
+import { api } from '../api';
 
 export function useAuth() {
   const [user, setUser] = useState(null);
@@ -10,8 +10,8 @@ export function useAuth() {
 
   useEffect(() => {
     let active = true;
-    axios
-      .get('/api/auth/me', { withCredentials: true })
+    api
+      .get('/api/auth/me')
       .then((res) => {
         if (active) setUser(res.data.user);
       })
@@ -31,11 +31,7 @@ export function useAuth() {
     setError(null);
     setMessage(null);
     try {
-      const res = await axios.post(
-        '/api/auth/signin',
-        { username, password },
-        { withCredentials: true }
-      );
+      const res = await api.post('/api/auth/signin', { username, password });
       setUser(res.data.user);
       setMessage(res.data.message || 'Logged in');
       return res.data;
@@ -52,11 +48,7 @@ export function useAuth() {
     setError(null);
     setMessage(null);
     try {
-      const res = await axios.post(
-        '/api/auth/signup',
-        { name, username, password },
-        { withCredentials: true }
-      );
+      const res = await api.post('/api/auth/signup', { name, username, password });
       setUser(res.data.user);
       setMessage(res.data.message || 'Account created');
       return res.data;
@@ -70,7 +62,7 @@ export function useAuth() {
 
   const signOut = async () => {
     try {
-      await axios.post('/api/auth/signout', {}, { withCredentials: true });
+      await api.post('/api/auth/signout', {});
     } catch (_) {
       // ignore
     }

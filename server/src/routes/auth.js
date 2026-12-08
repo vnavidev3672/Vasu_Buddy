@@ -9,6 +9,13 @@ const router = express.Router();
 router.use(express.json());
 router.use(cookieParser());
 
+const isProd = process.env.NODE_ENV === 'production';
+const cookieOptions = {
+  httpOnly: true,
+  sameSite: isProd ? 'none' : 'lax',
+  secure: isProd,
+};
+
 // Sign‑up
 router.post('/signup', async (req, res) => {
   try {
@@ -23,7 +30,7 @@ router.post('/signup', async (req, res) => {
     await user.save();
     const token = jwt.sign({ id: user._id }, config.jwtSecret, { expiresIn: '7d' });
     res
-      .cookie('token', token, { httpOnly: true, sameSite: 'lax', secure: false })
+      .cookie('token', token, cookieOptions)
       .status(201)
       .json({ message: 'User created', user: { name, username, _id: user._id } });
   } catch (err) {
@@ -43,7 +50,7 @@ router.post('/signin', async (req, res) => {
     if (!valid) return res.status(401).json({ message: 'Invalid credentials' });
     const token = jwt.sign({ id: user._id }, config.jwtSecret, { expiresIn: '7d' });
     res
-      .cookie('token', token, { httpOnly: true, sameSite: 'lax', secure: false })
+      .cookie('token', token, cookieOptions)
       .json({ message: 'Logged in', user: { name: user.name, username: user.username, _id: user._id } });
   } catch (err) {
     console.error(err);
@@ -64,7 +71,7 @@ router.get('/me', authMiddleware, (req, res) => {
 
 // Sign‑out
 router.post('/signout', (req, res) => {
-  res.clearCookie('token').json({ message: 'Signed out' });
+  res.clearCookie('token', cookieOptions).json({ message: 'Signed out' });
 });
 
 // Delete all chats for the authenticated user

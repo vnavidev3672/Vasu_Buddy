@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import axios from 'axios';
+import { api } from '../api';
 
 export function useChat() {
   const [history, setHistory] = useState([]);
@@ -22,8 +22,8 @@ export function useChat() {
 
   useEffect(() => {
     let active = true;
-    axios
-      .get('/api/chat', { withCredentials: true })
+    api
+      .get('/api/chat')
       .then((res) => {
         if (!active) return;
         const msgs = res.data?.messages || [];
@@ -60,7 +60,7 @@ export function useChat() {
     setError(null);
 
     try {
-      const res = await axios.post('/api/chat', { text: content }, { withCredentials: true });
+      const res = await api.post('/api/chat', { text: content });
       const detectedEmotion = res.data.emotion || 'neutral';
       setCurrentMood(detectedEmotion);
 
@@ -98,7 +98,7 @@ export function useChat() {
     if (isSending) return;
     setError(null);
     try {
-      await axios.delete('/api/auth/chats', { withCredentials: true });
+      await api.delete('/api/auth/chats');
       setHistory([]);
       setCurrentMood('neutral');
     } catch (e) {
